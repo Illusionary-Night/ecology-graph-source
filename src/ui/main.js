@@ -86,6 +86,18 @@ function restoreChartPanel() {
   }
 }
 
+function resetGamePanel() {
+  // 圖表可能暫時放在選牌面板內，必須先還原再清空面板。
+  restoreChartPanel();
+  unlockPageScroll();
+  const panel = $('gamePanel');
+  panel.classList.remove('card-selection-overlay', 'game-running-panel');
+  panel.replaceChildren();
+  panel.hidden = true;
+  $('gameHeader').hidden = true;
+  panelKey = '';
+}
+
 // 大數字縮寫：1234 → 1.2k、1500000 → 1.50M
 function formatCount(n) {
   if (n < 1000) return String(n);
@@ -378,6 +390,7 @@ function startGameMode(endless = false) {
 }
 
 function exitGameMode() {
+  resetGamePanel();
   clearTutorialFocus();
   tutorialActive = false;
   $('tutorialPanel').hidden = true;
@@ -752,6 +765,7 @@ function launch(mode) {
   if (mode === 'game') startGameMode(false);
   else if (mode === 'endless') startGameMode(true);
   else {
+    resetGamePanel();
     gameMode = false;
     endlessMode = false;
     $('gameContent').classList.remove('game-mode-active');
@@ -779,6 +793,7 @@ $('menuBtn').addEventListener('click', () => {
   clearTutorialFocus();
   clearTimeout(timer);
   timer = null;
+  resetGamePanel();
   paused = true;
   gameMode = false;
   endlessMode = false;
