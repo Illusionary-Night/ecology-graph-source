@@ -31,7 +31,7 @@
           <span class="mode-number">02</span><span><strong>一般模擬</strong><small>自由調整物種數量，觀察食物網變化。</small></span><span class="mode-arrow">↗</span>
         </button>
         <button class="launch-mode featured" data-mode="game" type="button">
-          <span class="mode-number">03</span><span><strong>三選一模式</strong><small>每回合選擇一項自然事件，挑戰生態平衡。</small></span><span class="mode-arrow">↗</span>
+          <span class="mode-number">03</span><span><strong>三選一模式</strong><small>選擇自然或人類活動事件，挑戰生態平衡。</small></span><span class="mode-arrow">↗</span>
         </button>
         <button class="launch-mode" data-mode="endless" type="button">
           <span class="mode-number">04</span><span><strong>無盡模式</strong><small>持續接受事件考驗，看看生態能維持多久。</small></span><span class="mode-arrow">↗</span>
@@ -53,6 +53,7 @@
     <span>Tick <b id="tickNum">0</b><span id="winWrap"> / <span id="winTicks"></span></span></span>
     <span id="pointsWrap">點數 <b id="points">0</b></span>
     <span id="seasonWrap">季節 <span id="seasonBar"><i id="seasonFill"></i></span> <b id="seasonText"></b></span>
+    <span id="waterWrap">水分 <meter id="waterMeter" min="0" max="100" low="60" high="90" optimum="80" value="80" aria-label="土壤水分"></meter> <b id="waterText"></b><small id="waterWarning" hidden></small></span>
     <span id="status" class="playing">進行中</span>
   </header>
 

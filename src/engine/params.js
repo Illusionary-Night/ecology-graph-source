@@ -6,6 +6,11 @@ export const COUNT_SCALE = 1000; // prototype：數量放大倍率，降低隨�
 
 // 全域參數
 export const GLOBAL_PARAMS = {
+  water: {
+    enabled: true, initial: 80, sufficient: 60,
+    wetGermination: 90, wetGrowth: 95, maxGerminationLoss: 0.4, maxGrowthLoss: 0.15,
+    rainfall: 0.8, evaporation: 0.08, uptake: 0.04, seasonAmplitude: 0.15,
+  },
   transferRate: 0.1, // 十分之一定律
   starveLine: 0.3, // SPEC 暫定
   starveRate: 0.2, // SPEC 暫定
@@ -97,6 +102,7 @@ const scaleMap = (m, k) => Object.fromEntries(Object.entries(m).map(([id, v]) =>
 export function buildConfig(scale = COUNT_SCALE) {
   const params = {
     ...GLOBAL_PARAMS,
+    water: { ...GLOBAL_PARAMS.water },
     scale,
     godMaxCount: 2000 * scale, // 上帝模式單一物種數量上限
     godStep: scale, // 上帝模式 ± 按鈕的基本步長

@@ -27,7 +27,7 @@ test('牌組：每個選項都能套用、只改到該改的東西、不修改�
   const snap = JSON.stringify(s);
   for (const m of MODIFIERS) {
     const next = applyModifier(s, m.id);
-    assert.notEqual(JSON.stringify(next.species) + JSON.stringify(next.edges), JSON.stringify(s.species) + JSON.stringify(s.edges), `${m.id} 沒有改變任何數值`);
+    assert.notDeepEqual({ species: next.species, edges: next.edges, water: next.water }, { species: s.species, edges: s.edges, water: s.water }, `${m.id} 沒有改變任何數值`);
     assert.equal(next.tick, s.tick);
     assert.equal(JSON.stringify(s), snap, `${m.id} 修改了原 state`);
   }
@@ -62,7 +62,10 @@ test('宣告式效果：每張牌都是事件（有標題、故事、至少一�
       else assert.ok(e.mult > 0, `${m.id} 效果缺少 mult`);
       if (e.bundle) assert.ok(BUNDLES[e.bundle], `${m.id} 引用未知綑綁 ${e.bundle}`);
       if (e.edge) assert.ok(s.edges.some((x) => x.predator === e.edge[0] && x.prey === e.edge[1]), `${m.id} 指向不存在的邊`);
-      if (!e.edge) assert.ok(s.species.some((x) => x.id === (e.cull ?? e.add ?? e.species)), `${m.id} 指向不存在的物種`);
+      if (e.water) {
+        assert.ok(['rainfall', 'evaporation'].includes(e.water));
+        if (e.duration) assert.ok(Number.isInteger(e.duration) && e.duration > 0);
+      } else if (!e.edge) assert.ok(s.species.some((x) => x.id === (e.cull ?? e.add ?? e.species)), `${m.id} 指向不存在的物種`);
     }
   }
 });

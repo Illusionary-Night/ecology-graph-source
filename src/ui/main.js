@@ -274,6 +274,17 @@ function render() {
   $('seasonFill').style.width = `${Math.round(seasonPos * 100)}%`;
   $('seasonFill').style.background = `hsl(${Math.round(40 + 80 * seasonPos)} 55% 48%)`;
   $('seasonText').textContent = `${season > 1.05 ? '旺季' : season < 0.95 ? '淡季' : '平季'} ${Math.round(season * 100)}%`;
+  $('waterWrap').hidden = !params.water.enabled;
+  if (params.water.enabled) {
+    const w = state.water;
+    $('waterMeter').value = w.level;
+    $('waterText').textContent = `${Math.round(w.level)}% ${w.delta > 0.001 ? '↑' : w.delta < -0.001 ? '↓' : '→'}`;
+    const dry = w.level < params.water.sufficient;
+    const wet = w.level > params.water.wetGermination;
+    $('waterWarning').hidden = !dry && !wet;
+    $('waterWarning').textContent = dry ? '缺水' : '過濕';
+    $('waterWrap').classList.toggle('water-stressed', dry || wet);
+  }
 
   for (const s of state.species) {
     const shown = ecosystemView.desiredIcons(s.count, s.kind);
@@ -651,6 +662,7 @@ const tutorialSteps = [
   { title: '先看生態池', text: '圖片是動物和植物的即時場景。', target: ['#graph'], visual: 'scene' },
   { title: '圖示代表族群', text: '植物每 1,000 隻、動物每 100 隻折算 1 個圖示，並向上取整。', target: ['#speciesSummary'], visual: 'scale' },
   { title: '看季節與能量', text: '季節會改變植物收入；能量顯示目前儲備，自給率低於 100% 代表長期入不敷出。', target: ['#seasonWrap', '#speciesSummary'], scrollTo: '#topbar', visual: 'energy' },
+  { title: '觀察水分變化', text: '降雨補水，蒸發與植物生長會耗水；季節及事件也會改變水分。百分比表示目前水分，箭頭表示升降。缺水會抑制植物生長與發芽；過濕先讓發芽變慢，嚴重時也會抑制生長。', target: ['#waterWrap'], scrollTo: '#topbar', visual: 'water' },
   { title: '親手改變族群', text: '按兔子列旁的「+1.0k」一次，再看場景和數量列的變化。', target: ['#godPanel'], visual: 'adjust', task: true },
   { title: '控制觀察速度', text: '暫停可以看清某一刻；提高倍速可以更快觀察長期變化。', target: ['#pauseBtn', '#speedBtns'], scrollTo: '#controls', visual: 'speed' },
   { title: '回顧族群變化', text: '展開數量圖，查看各物種隨時間的起伏。', target: ['#chartPanel'], visual: 'chart', openChart: true },
@@ -686,11 +698,11 @@ function drawTutorialVisual(type) {
     const plant = document.createElement('div'); plant.append(img('grass'), label('1,000 → 1'));
     const animal = document.createElement('div'); animal.append(img('rabbit'), label('100 → 1'));
     box.append(plant, animal);
-  } else if (type === 'energy') {
-    box.append(label('能量'));
+  } else if (type === 'energy' || type === 'water') {
+    box.append(label(type === 'water' ? '水分 ↑ ↓' : '能量'));
     const meter = document.createElement('span'); meter.className = 'visual-meter';
     const fill = document.createElement('i'); meter.appendChild(fill); box.appendChild(meter);
-    box.append(label('自給 100%'));
+    box.append(label(type === 'water' ? '適中 → 正常生長' : '自給 100%'));
   } else if (type === 'adjust') {
     box.append(img('rabbit'), label('兔群'), arrow(), label('+1.0k'));
   } else if (type === 'speed') {
@@ -734,7 +746,7 @@ function finishTutorial() {
   render();
 }
 function completeTutorialTask(speciesId) {
-  if (tutorialActive && tutorialIndex === 3 && speciesId === 'rabbit') {
+  if (tutorialActive && tutorialSteps[tutorialIndex].task && speciesId === 'rabbit') {
     tutorialTaskDone = true;
     renderTutorialStep();
   }

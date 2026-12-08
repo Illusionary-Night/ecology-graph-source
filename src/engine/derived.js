@@ -1,5 +1,6 @@
 // 推導量（SPEC 第 3 節）：由 state 計算，不存入狀態。皆為純函式。
 import { adultCount, basalNeed } from './ages.js';
+import { waterFactor } from './water.js';
 
 export function getSpecies(state, id) {
   return state.species.find((s) => s.id === id);
@@ -127,7 +128,7 @@ export function edgeEnergyFlows(state) {
 // < 1 代表入不敷出（還不計繁殖與被捕食的支出），能量池會持續下降。count 為 0 時回傳 null。
 export function selfSufficiency(s, state, params) {
   if (s.count === 0) return null;
-  let income = envIncome(s, seasonFactor(state.tick, params));
+  let income = envIncome(s, seasonFactor(state.tick, params)) * waterFactor(state, params);
   const flows = edgeFlows(state);
   state.edges.forEach((e, i) => {
     if (e.predator !== s.id) return;
