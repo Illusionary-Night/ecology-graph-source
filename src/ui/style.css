@@ -337,6 +337,8 @@ button.active { border-color: var(--forest); color: #fff; background: var(--fore
 .tutorial-visual[data-visual="scale"] .visual-label { font-size: 8px; }
 .tutorial-visual[data-visual="energy"] { flex-direction: column; gap: 3px; }
 .tutorial-visual[data-visual="energy"] .visual-meter { width: 78px; }
+.tutorial-visual[data-visual="water"] { flex-direction: column; gap: 3px; }
+.tutorial-visual[data-visual="water"] .visual-meter i { background: #277b9b; }
 .tutorial-content h2 { margin: 4px 0; color: #254d38; font-size: 17px; }
 .tutorial-content p { margin: 0; color: #63746a; font-size: 12px; line-height: 1.7; }
 .tutorial-content .tutorial-hint { margin-top: 4px; color: #3c7952; font-size: 11px; font-weight: 750; }
@@ -420,3 +422,8 @@ button.active { border-color: var(--forest); color: #fff; background: var(--fore
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+/* 水分與季節並列；缺水及過濕同時以文字與顏色提示。 */
+#waterMeter { width: 60px; height: 10px; }
+#waterWrap[hidden] { display: none; }
+#waterWarning { color: #a34426; font-weight: 700; }
+#topbar .water-stressed b { color: #a34426; }

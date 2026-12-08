@@ -10,6 +10,12 @@ const params = { ...DEFAULT_PARAMS, game: { rounds: 1, offersPerRound: 3, streng
 const playOut = (s) => { let c = s; for (let i = 0; i < 1e5 && c.game.phase === 'running'; i++) c = advanceGame(c, params); return c; };
 const meta = { seed: 3, build: 'abc123', url: 'http://x/y', strength: 1, hintOn: false };
 
+test('紀錄包含水分數值，重播不提供水分開關', () => {
+  const text = buildRecord({ state: createInitialState(params, 3), pickLog: [], ...meta });
+  assert.match(text, /土壤水分：80\.0 \/ 100/);
+  assert.doesNotMatch(text, /water=|水分系統：關閉/);
+});
+
 test('紀錄：尚未開始遊戲時只有基本資訊，重現網址不帶 picks', () => {
   const text = buildRecord({ state: createInitialState(params, 3), pickLog: [], ...meta });
   assert.match(text, /版本：abc123/);
