@@ -277,6 +277,8 @@ function render() {
   $('waterWrap').hidden = !params.water.enabled;
   if (params.water.enabled) {
     const w = state.water;
+    $('waterMeter').low = params.water.sufficient; // 門檻以 params 為準，避免與 index.html 不一致
+    $('waterMeter').high = params.water.wetGermination;
     $('waterMeter').value = w.level;
     $('waterText').textContent = `${Math.round(w.level)}% ${w.delta > 0.001 ? '↑' : w.delta < -0.001 ? '↓' : '→'}`;
     const dry = w.level < params.water.sufficient;

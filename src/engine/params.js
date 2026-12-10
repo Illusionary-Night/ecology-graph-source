@@ -6,10 +6,12 @@ export const COUNT_SCALE = 1000; // prototype：數量放大倍率，降低隨�
 
 // 全域參數
 export const GLOBAL_PARAMS = {
+  // 土壤水分（SPEC 第 4.1 節）。流失 = (evaporation + uptake × 植被) × 水分/100，平衡水分 ≈ 100 × rainfall ÷ 流失係數；
+  // rainfall 依預設植被量（約 0.59）讓平常的平衡水分約為 80，位在適中區 sufficient–wetGermination 中間。
   water: {
-    enabled: true, initial: 80, sufficient: 60,
+    enabled: true, initial: 80, sufficient: 65,
     wetGermination: 90, wetGrowth: 95, maxGerminationLoss: 0.4, maxGrowthLoss: 0.15,
-    rainfall: 0.8, evaporation: 0.08, uptake: 0.04, seasonAmplitude: 0.15,
+    rainfall: 0.327, evaporation: 0.4, uptake: 0.015, seasonAmplitude: 0.15,
   },
   transferRate: 0.1, // 十分之一定律
   starveLine: 0.3, // SPEC 暫定

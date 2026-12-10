@@ -107,11 +107,11 @@ test('限時事件恰好生效指定 Tick，疊加後可分別到期，重跑結
   assert.equal(doubled.water.effects[0].remaining, 1);
   advanceWater(doubled, DEFAULT_PARAMS, 1);
   assert.equal(doubled.water.effects.length, 1);
-  assert.equal(doubled.water.effects[0].remaining, 958);
+  assert.equal(doubled.water.effects[0].remaining, MODIFIERS.find((m) => m.id === 'ev_rainy_season').effects[0].duration - 2);
   let a = state, b = structuredClone(state);
   for (let i = 0; i < 100; i++) { a = tick(a); b = tick(b); }
   assert.deepEqual(a, b);
-  assert.match(effectLines(MODIFIERS.find((m) => m.id === 'ev_drought'), 3)[0], /960 Tick/);
+  assert.match(effectLines(MODIFIERS.find((m) => m.id === 'ev_drought'), 3)[0], /3000 Tick/);
 });
 
 test('引水降低水分、復育提高水分；持續效果反覆疊加仍保持有限與邊界', () => {
@@ -128,4 +128,19 @@ test('引水降低水分、復育提高水分；持續效果反覆疊加仍保�
   for (let i = 0; i < 2000; i++) extreme = tick(extreme);
   checkInvariants(extreme);
   assert.ok(extreme.water.level >= 0 && extreme.water.level <= 100);
+});
+
+test('回歸（PR #5 討論：單張水分牌幾乎無效）：持續事件的倍率會傳到平衡水分，單張牌足以離開適中區', () => {
+  const run = (state, n) => { for (let i = 0; i < n; i++) advanceWater(state, DEFAULT_PARAMS, 1); return state; };
+  const base = run(createInitialState(), 3000).water.level;
+  const p = DEFAULT_PARAMS.water;
+  assert.ok(base > p.sufficient && base < p.wetGermination, `平常水分 ${base} 應在適中區內`);
+  // 補水倍率 r 時，平衡水分約為平常的 r 倍（植被不變的前提下）
+  const halfRain = createInitialState();
+  halfRain.water.rainfall = 0.5;
+  assert.ok(Math.abs(run(halfRain, 3000).water.level / base - 0.5) < 0.02);
+  const dry = run(applyModifier(createInitialState(), 'human_irrigation', 3), 3000).water.level;
+  const wet = run(applyModifier(createInitialState(), 'human_wetland', 3), 3000).water.level;
+  assert.ok(dry < p.sufficient, `農業引水後水分 ${dry} 應低於 ${p.sufficient}`);
+  assert.ok(wet > p.wetGrowth, `濕地復育後水分 ${wet} 應高於 ${p.wetGrowth}`);
 });

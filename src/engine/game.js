@@ -80,7 +80,7 @@ export const MODIFIERS = [
     fd('grass', 'envCapacity', 1.3, '草：承載量'),
     add('grass', 0.12, '草：族群')] },
   { id: 'ev_drought', title: '乾旱', story: '降雨減少，土壤逐漸失水。水分不足時，草木的生長與發芽會受阻。', effects: [
-    water('rainfall', 0.62, '降雨補充', 960)] },
+    water('rainfall', 0.88, '降雨補充', 3000)] },
   { id: 'ev_warm_winter', title: '暖冬', story: '冬天遲遲沒有結冰。草提早返青，小動物也比往年更早開始繁殖。', effects: [
     bu('growth', 'grass', 1.18, '草：生長條件'),
     bu('fecundity', 'mouse', 1.22, '鼠：繁殖力'),
@@ -104,11 +104,11 @@ export const MODIFIERS = [
     bu('growth', 'grass', 0.96, '草：生長條件'),
     cull('mouse', 0.3, '鼠：族群')] },
   { id: 'ev_rainy_season', title: '豐沛雨季', story: '連日降雨補充土壤水分，讓缺水的草木有機會恢復生長；雨水過多時，也得留意土壤過濕。', effects: [
-    water('rainfall', 1.3, '降雨補充', 960)] },
+    water('rainfall', 1.3, '降雨補充', 3000)] },
   { id: 'human_irrigation', title: '農業引水', story: '上游農田引走部分來水，流進生態池的水分減少。', effects: [
-    water('rainfall', 0.8, '水分補充')] },
+    water('rainfall', 0.9, '水分補充')] },
   { id: 'human_wetland', title: '濕地復育', story: '居民恢復濕地與保水植被，降低土壤水分流失；原本就濕潤的地方，也可能變得過濕。', effects: [
-    water('evaporation', 0.9, '蒸發流失')] },
+    water('evaporation', 0.93, '蒸發流失')] },
   { id: 'ev_wolf_pack', title: '狼群壯大', story: '一群外來的狼在山谷定居，牠們更強壯、也更常成功圍捕獵物。', effects: [
     bu('fecundity', 'wolf', 1.6, '狼：繁殖力'),
     bu('hunting', 'wolf', 1.28, '狼：狩獵能力'),
