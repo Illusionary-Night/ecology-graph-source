@@ -41,8 +41,9 @@ const ef = (predator, prey, field, mult, text) => ({ edge: [predator, prey], fie
 const bu = (bundle, species, mult, text) => ({ bundle, species, mult, text });
 const cull = (species, fraction, text) => ({ cull: species, fraction, text });
 const add = (species, fraction, text) => ({ add: species, fraction, text });
+const water = (field, mult, text, duration) => ({ water: field, mult, text, ...(duration ? { duration } : {}) });
 
-// 固定牌組：全部是「自然事件」，有標題（title）、一兩句故事（story）與多個效果（effects）。
+// 固定牌組：自然與人類活動事件，有標題（title）、故事（story）與宣告式效果（effects）。
 export const MODIFIERS = [
   { id: 'rabbit_basal_up', title: '兔群躁動', story: '春天來了，兔子們躁動不安，整天四處奔跑覓食，消耗的體力與吃下的食物都比平常多。', effects: [
     bu('activity', 'rabbit', 1.13, '兔：活動量')] },
@@ -78,11 +79,8 @@ export const MODIFIERS = [
   { id: 'grass_capacity_up', title: '肥沃的河谷', story: '河水退去，留下一層肥沃的淤泥，草原能長得更密、更廣。', effects: [
     fd('grass', 'envCapacity', 1.3, '草：承載量'),
     add('grass', 0.12, '草：族群')] },
-  { id: 'ev_drought', title: '乾旱', story: '河床見底，草原一片枯黃。植物長得慢，部分草枯死，動物得走更遠去找水與食物。', effects: [
-    bu('growth', 'grass', 0.95, '草：生長條件'),
-    bu('growth', 'bush', 0.96, '灌木：生長條件'),
-    bu('activity', 'rabbit', 1.03, '兔：活動量'),
-    cull('grass', 0.1, '草：族群')] },
+  { id: 'ev_drought', title: '乾旱', story: '降雨減少，土壤逐漸失水。水分不足時，草木的生長與發芽會受阻。', effects: [
+    water('rainfall', 0.88, '降雨補充', 3000)] },
   { id: 'ev_warm_winter', title: '暖冬', story: '冬天遲遲沒有結冰。草提早返青，小動物也比往年更早開始繁殖。', effects: [
     bu('growth', 'grass', 1.18, '草：生長條件'),
     bu('fecundity', 'mouse', 1.22, '鼠：繁殖力'),
@@ -105,11 +103,12 @@ export const MODIFIERS = [
     bu('activity', 'fox', 1.05, '狐：活動量'),
     bu('growth', 'grass', 0.96, '草：生長條件'),
     cull('mouse', 0.3, '鼠：族群')] },
-  { id: 'ev_rainy_season', title: '豐沛雨季', story: '雨水充足，草木瘋長。鹿群吃得好，一胎接一胎。', effects: [
-    bu('growth', 'grass', 1.33, '草：生長條件'),
-    bu('growth', 'bush', 1.26, '灌木：生長條件'),
-    bu('fecundity', 'deer', 1.19, '鹿：繁殖力'),
-    add('deer', 0.24, '鹿：族群')] },
+  { id: 'ev_rainy_season', title: '豐沛雨季', story: '連日降雨補充土壤水分，讓缺水的草木有機會恢復生長；雨水過多時，也得留意土壤過濕。', effects: [
+    water('rainfall', 1.3, '降雨補充', 3000)] },
+  { id: 'human_irrigation', title: '農業引水', story: '上游農田引走部分來水，流進生態池的水分減少。', effects: [
+    water('rainfall', 0.9, '水分補充')] },
+  { id: 'human_wetland', title: '濕地復育', story: '居民恢復濕地與保水植被，降低土壤水分流失；原本就濕潤的地方，也可能變得過濕。', effects: [
+    water('evaporation', 0.93, '蒸發流失')] },
   { id: 'ev_wolf_pack', title: '狼群壯大', story: '一群外來的狼在山谷定居，牠們更強壯、也更常成功圍捕獵物。', effects: [
     bu('fecundity', 'wolf', 1.6, '狼：繁殖力'),
     bu('hunting', 'wolf', 1.28, '狼：狩獵能力'),
@@ -123,7 +122,7 @@ export function effectLines(m, power = 1) {
     if (e.cull) return `${e.text}（一次性）−${Math.round(e.fraction * 100)}%`;
     if (e.add) return `${e.text}（一次性）+${Math.round(e.fraction * 100)}%`;
     const pct = Math.round((e.mult ** power - 1) * 100);
-    return `${e.text} ${pct >= 0 ? '+' : '−'}${Math.abs(pct)}%`;
+    return `${e.text} ${pct >= 0 ? '+' : '−'}${Math.abs(pct)}%${e.water ? e.duration ? `（${e.duration} Tick）` : '（持續）' : ''}`;
   });
 }
 
@@ -153,7 +152,10 @@ function addSpecies(s, id, fraction) {
 
 // （會修改 s）套用一個效果，f 為實際倍率（cull／add 效果不使用 f）
 function applyEffect(s, e, f) {
-  if (e.cull) {
+  if (e.water) {
+    if (e.duration) s.water.effects.push({ field: e.water, mult: f, remaining: e.duration });
+    else s.water[e.water] = Math.max(0.01, Math.min(100, s.water[e.water] * f));
+  } else if (e.cull) {
     cullSpecies(s, e.cull, e.fraction);
   } else if (e.add) {
     addSpecies(s, e.add, e.fraction);
@@ -183,10 +185,10 @@ export function applyModifier(state, id, power = 1) {
 }
 
 // （會修改）抽出本回合的選項：一般模式從牌組中排除已選過的；無盡模式整副牌都可抽（會重複到以前選過的）。兩種模式單次三選一內都不會有相同的牌；亂數來自 state.rngState
-function drawOffers(s, n) {
+function drawOffers(s, n, params) {
   const rng = createRng(s.rngState);
   const used = s.game.endless ? new Set() : new Set(s.game.history.map((h) => h.id));
-  const pool = MODIFIERS.map((m) => m.id).filter((id) => !used.has(id));
+  const pool = MODIFIERS.filter((m) => params.water.enabled || !m.effects.some((e) => e.water)).map((m) => m.id).filter((id) => !used.has(id));
   const offers = [];
   while (offers.length < n && pool.length > 0) offers.push(pool.splice(Math.floor(rng.next() * pool.length), 1)[0]);
   s.game.offers = offers;
@@ -244,7 +246,7 @@ function endRound(s, ended, elapsed, params) {
       g.result = { ...evaluateGame(s), settled: false };
     } else {
       g.phase = 'choosing';
-      drawOffers(s, params.game.offersPerRound);
+      drawOffers(s, params.game.offersPerRound, params);
     }
     return s;
   }
@@ -258,7 +260,7 @@ function endRound(s, ended, elapsed, params) {
   } else {
     g.round += 1;
     g.phase = 'choosing';
-    drawOffers(s, params.game.offersPerRound);
+    drawOffers(s, params.game.offersPerRound, params);
   }
   return s;
 }

@@ -22,6 +22,7 @@ export function buildRecord({ state, pickLog, seed, code, build, url, strength, 
   else if (g.phase === 'choosing') status = `${roundText(g)}：選擇中`;
   else status = `${roundText(g)}：等待生態穩定中`;
   lines.push(`狀態：${status}（Tick ${state.tick}）`);
+  if (state.water) lines.push(`土壤水分：${state.water.level.toFixed(1)} / 100`);
 
   if (g) {
     if (g.warmupInfo) lines.push(`觀察期：${g.warmupInfo.ticks} Tick ${g.warmupInfo.ended === 'settled' ? '後穩定' : g.warmupInfo.ended === 'timeout' ? '仍未穩定（逾時）' : '時有物種滅絕'}`);

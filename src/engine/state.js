@@ -1,5 +1,6 @@
 // 建立初始狀態、玩家投放操作、不變量檢查。純函式：回傳新 state，不修改傳入物件。
 import { buildConfig } from './params.js';
+import { createWater } from './water.js';
 import { addIndividuals, hasSeedBank, makeAges, removeIndividuals } from './ages.js';
 
 // 預設設定（依 COUNT_SCALE 建構）。params 即引擎各函式的 params 參數。
@@ -27,6 +28,7 @@ export function createInitialState(params = DEFAULT_PARAMS, seed = params.defaul
   const initialEnergy = species.reduce((sum, s) => sum + s.energy, 0);
   return {
     tick: 0,
+    water: createWater(params),
     points: params.startPoints,
     status: 'playing', // 'playing' | 'won' | 'lost'
     seed,
@@ -87,6 +89,12 @@ export function setCount(state, speciesId, n, params = DEFAULT_PARAMS) {
 
 // 不變量檢查（SPEC 第 5 節），違反即拋錯
 export function checkInvariants(state, params = DEFAULT_PARAMS) {
+  const w = state.water;
+  if (!w || !Number.isFinite(w.level) || w.level < 0 || w.level > 100 || !Number.isFinite(w.delta)
+    || ![w.rainfall, w.evaporation].every((v) => Number.isFinite(v) && v > 0)
+    || !w.effects.every((e) => ['rainfall', 'evaporation'].includes(e.field) && Number.isFinite(e.mult) && e.mult > 0 && Number.isInteger(e.remaining) && e.remaining > 0)) {
+    throw new Error('Invariant: 水分狀態無效');
+  }
   for (const s of state.species) {
     if (!Number.isInteger(s.count) || s.count < 0) throw new Error(`Invariant: ${s.id}.count 不是非負整數 (${s.count})`);
     if (s.ages && (s.ages.some((n) => !Number.isInteger(n) || n < 0) || s.ages.reduce((x, y) => x + y, 0) !== s.count)) throw new Error(`Invariant: ${s.id}.ages 與 count 不一致 (${s.ages.join(',')} / ${s.count})`);

@@ -3,6 +3,7 @@ import { createRng, stochasticRound, sampleBinomial } from './rng.js';
 import { edgeFlows, envIncome, getSpecies, hungerRatio, isStarving, seasonFactor } from './derived.js';
 import { adultCount, addNewborns, basalNeed, hasSeedBank, isStaged, removeIndividuals } from './ages.js';
 import { checkInvariants, DEFAULT_PARAMS } from './state.js';
+import { advanceWater, waterFactor, germinationWaterFactor } from './water.js';
 
 // 物種若已完全滅絕，池中殘餘能量歸入帳本 deathLoss（不留在已滅絕的物種裡）。
 // prototype：老死、餓死不帶走能量，能量留在共享能量池，所以族群縮小後倖存者平均能量會上升（負回饋）；
@@ -23,9 +24,12 @@ export function tick(state, params = DEFAULT_PARAMS) {
 
   // 1. 環境輸入（生產者；乘上季節因子）
   const season = seasonFactor(next.tick, params);
+  advanceWater(next, params, season);
+  const moisture = waterFactor(next, params);
+  const germinationMoisture = germinationWaterFactor(next, params);
   for (const s of next.species) {
     if (s.kind === 'producer') {
-      const income = envIncome(s, season);
+      const income = envIncome(s, season) * moisture;
       s.energy += income;
       L.envInput += income;
     }
@@ -83,7 +87,7 @@ export function tick(state, params = DEFAULT_PARAMS) {
   for (const s of next.species) {
     if (!hasSeedBank(s) || s.seeds === 0) continue;
     s.seeds -= sampleBinomial(s.seeds, 1 / s.seedLifespan, rng);
-    const sprouted = sampleBinomial(s.seeds, Math.min(1, Math.max(0, s.germination * season)), rng);
+    const sprouted = sampleBinomial(s.seeds, Math.min(1, Math.max(0, s.germination * season * germinationMoisture)), rng);
     s.seeds -= sprouted;
     s.count += sprouted;
     settleIfExtinct(s, L);
